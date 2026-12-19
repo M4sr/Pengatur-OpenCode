@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pengatur OpenCode</title>
+<style>
+  :root{--bg:#f3f1f9;--card:#fff;--card2:#f7f5fc;--ink:#1e1832;--muted:#6c6586;--line:#e3ddf1;--ungu:#6d3df5;--ungu2:#5a2be0;--lembut:#efe9fe;--ok:#12805c;--okbg:#e6f5ef;--err:#c02b3c;--errbg:#fbeaec;--warn:#9a6206;--warnbg:#fdf3e0;--bayang:0 1px 2px rgba(38,24,84,.05),0 10px 30px -18px rgba(38,24,84,.22);--r:18px}
+  html[data-theme="dark"]{--bg:#120e20;--card:#1b1530;--card2:#211a3b;--ink:#f1edfb;--muted:#aaa1c6;--line:#2d2449;--ungu:#8b5cf6;--ungu2:#7c4dff;--lembut:#2a1f4f;--ok:#4ade9e;--okbg:#14301f;--err:#fb8a97;--errbg:#381820;--warn:#f5c86b;--warnbg:#372a10;--bayang:0 1px 2px rgba(0,0,0,.3),0 14px 34px -20px rgba(0,0,0,.65)}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Ubuntu,Cantarell,"Noto Sans",sans-serif;transition:background .25s,color .25s}
+  .bungkus{max-width:1060px;margin:0 auto;padding:26px 20px 60px}
+  button{font:inherit;cursor:pointer}input,select{font:inherit;color:var(--ink)}
+  svg.ikon{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .kepala{display:flex;align-items:flex-start;gap:16px;margin:4px 2px 20px}
+  .kepala h1{font-size:clamp(24px,4.4vw,34px);margin:0;letter-spacing:-.02em}
+  .kepala h1 .aksen{color:var(--ungu)} .kepala p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+  .tema{margin-left:auto;flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;box-shadow:var(--bayang)}
+  .kartu{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--bayang);padding:20px;margin-bottom:18px}
+  .kartu h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:10px}
+  .nomor{width:26px;height:26px;border-radius:50%;background:var(--ungu);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .status{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .status b{display:block;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .status span{word-break:break-all}
+  .chip{display:inline-block;background:var(--lembut);color:var(--ungu2);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
+  html[data-theme="dark"] .chip{color:#c4aefc}
+  .preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .preset{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:12px;text-align:left;color:var(--ink)}
+  .preset:hover{border-color:var(--ungu)} .preset.aktif{border-color:var(--ungu);background:var(--lembut)}
+  .preset b{display:block}.preset small{color:var(--muted);word-break:break-all}
+  .preset .badge{float:right;font-size:11px;background:var(--ungu);color:#fff;border-radius:999px;padding:1px 8px}
+  .baris{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.baris{grid-template-columns:1fr}}
+  label{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+  input[type=text],input[type=password],input[type=search]{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);outline:none}
+  input:focus{border-color:var(--ungu)}
+  .petunjuk{font-size:13.5px;color:var(--muted);margin-top:8px}
+  .peringatan{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
+  .tombol{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:11px 18px;font-weight:650;background:var(--ungu);color:#fff}
+  .tombol:hover{background:var(--ungu2)} .tombol:disabled{opacity:.55;cursor:wait}
+  .tombol.sekunder{background:var(--lembut);color:var(--ungu2)} html[data-theme="dark"] .tombol.sekunder{color:#c4aefc}
+  .tombol.bahaya{background:var(--errbg);color:var(--err)}
+  .tombol.besar{width:100%;justify-content:center;padding:15px;font-size:16.5px;border-radius:14px}
+  .aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .model{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 12px;margin-bottom:8px}
+  .model .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;word-break:break-all}
+  .model small{color:var(--muted)} .model .spasi{flex:1}
+  .model label{margin:0;font-size:12.5px;display:flex;align-items:center;gap:4px}
+  .hasil{border-radius:14px;padding:14px 16px;margin-top:16px;display:none;white-space:pre-wrap}
+  .hasil.ok{background:var(--okbg);color:var(--ok);display:block}
+  .hasil.err{background:var(--errbg);color:var(--err);display:block}
+  .terpasang{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
+  .terpasang b{font-size:15.5px}.terpasang small{color:var(--muted);display:block;word-break:break-all}
+  .sembunyi{display:none!important}
+  .kaki{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+  .logo{width:52px;height:52px;flex:none;border-radius:16px;background:linear-gradient(135deg,var(--ungu),#9d6bff);display:grid;place-items:center;color:#fff;box-shadow:var(--bayang)}
+  .logo svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .judul-baris{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .badge-versi{background:var(--ungu);color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+  .langkah{display:flex;gap:8px;flex-wrap:wrap;margin:14px 2px 18px}
+  .langkah span{flex:1;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13.5px;color:var(--muted);box-shadow:var(--bayang)}
+  .langkah b{color:var(--ungu2)} html[data-theme="dark"] .langkah b{color:#c4aefc}
+  .sehat{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+  .sehat.ok{background:var(--okbg);color:var(--ok)} .sehat.warn{background:var(--warnbg);color:var(--warn)} .sehat.netral{background:var(--lembut);color:var(--ungu2)}
+  html[data-theme="dark"] .sehat.netral{color:#c4aefc}
+  .preset .ikon-provider{width:34px;height:34px;border-radius:10px;background:var(--lembut);color:var(--ungu2);display:grid;place-items:center;margin-bottom:8px}
+  html[data-theme="dark"] .preset .ikon-provider{color:#c4aefc}
+  .preset .ikon-provider svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  details.panduan{margin-top:6px} details.panduan summary{cursor:pointer;font-weight:650;color:var(--ungu2)}
+  html[data-theme="dark"] details.panduan summary{color:#c4aefc}
+  details.panduan ol{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+  .riwayat-item{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:14px}
+  .riwayat-item small{color:var(--muted);display:block;word-break:break-all}
+  @media(max-width:640px){.bungkus{padding:16px 12px 44px}.kartu{padding:16px}.kepala{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="bungkus">
+  <header class="kepala">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z"/><path d="M9 16V8l6 8V8"/></svg></div>
+    <div>
+      <div class="judul-baris"><h1>Pengatur <span class="aksen">OpenCode</span></h1><span class="badge-versi">v2.1.0</span></div>
+      <p>All-in-one: deteksi otomatis, pilih provider (bawaan atau kustom buatanmu), tempel API key, tekan Terapkan — langsung masuk ke OpenCode. Tanpa berkas tambahan.</p>
+    </div>
+    <button class="tema" id="tombolTema" title="Ganti tema terang/gelap" aria-label="Ganti tema">
+      <svg class="ikon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </header>
+
+  <nav class="langkah" aria-label="Langkah pemakaian">
+    <span><b>Langkah 1</b> · Pilih provider, tempel API key</span>
+    <span><b>Langkah 2</b> · Ambil &amp; centang model</span>
+    <span><b>Langkah 3</b> · Terapkan langsung ke OpenCode</span>
+  </nav>
+
+  <section class="kartu">
+    <h2><span class="nomor">✓</span> Dashboard &amp; deteksi otomatis</h2>
+    <p class="sub" id="statusSub">Memindai konfigurasi OpenCode…</p>
+    <div class="status-grid" id="statusGrid"></div>
+    <div class="peringatan sembunyi" id="peringatanUnlimited"></div>
+    <div class="aksi sembunyi" id="aksiUnlimited">
+      <button class="tombol sekunder" id="tombolNonaktifkanUnlimited">Nonaktifkan Unlimited sementara</button>
+    </div>
+    <div class="hasil" id="hasilUnlimited"></div>
+    <div id="daftarTerpasang" style="margin-top:14px"></div>
+  </section>
+
+  <section class="kartu">
+    <h2><span class="nomor">1</span> Pilih provider</h2>
+    <p class="sub">Preset bawaan, preset kustom simpananmu, atau buat provider sendiri. Semua bisa diedit.</p>
+    <input type="search" id="cariProvider" placeholder="Cari provider…" style="margin-bottom:12px" />
+    <div class="preset-grid" id="presetGrid"></div>
+    <div class="aksi">
+      <button class="tombol sekunder" id="tombolTambah">
+        <svg class="ikon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Tambah Provider
+      </button>
+      <button class="tombol bahaya sembunyi" id="tombolHapusPreset">Hapus preset kustom ini</button>
+    </div>
+    <div class="baris">
+      <div><label>Nama tampilan</label><input type="text" id="fNama" /></div>
+      <div><label>ID provider</label><input type="text" id="fId" /></div>
+    </div>
+    <label>Base URL / endpoint</label>
+    <input type="text" id="fBase" placeholder="https://api.contoh.ai/v1" />
+    <div class="baris">
+      <div><label>Nama env API key</label><input type="text" id="fEnv" /></div>
+      <div><label>Petunjuk ambil key (opsional)</label><input type="text" id="fPetunjuk" /></div>
+    </div>
+    <p class="petunjuk" id="petunjuk"></p>
+    <div class="peringatan sembunyi" id="peringatanKeyLama"></div>
+    <label>API key</label>
+    <input type="password" id="fKey" placeholder="Tempel API key di sini (kosongkan untuk provider lokal tanpa key)" autocomplete="off" />
+    <label style="display:flex;align-items:flex-start;gap:9px;font-weight:600;color:var(--ink);margin-top:14px">
+      <input type="checkbox" id="fKompatibel" style="margin-top:3px" />
+      <span>Mode kompatibilitas model guest
+        <small style="display:block;font-weight:400;color:var(--muted)">Matikan variant/kontrol reasoning OpenCode untuk provider ini. Wajib untuk model guest/gratis seperti Inferway yang menolak kontrol itu ("requested control is not supported for this guest model"). Untuk Inferway mode ini otomatis menyala.</small>
+      </span>
+    </label>
+    <div class="peringatan sembunyi" id="catatanKompatibel"></div>
+    <div class="aksi">
+      <button class="tombol" id="tombolAmbil">
+        <svg class="ikon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg> Ambil Model Otomatis
+      </button>
+      <button class="tombol sekunder" id="tombolSimpanPreset">Simpan sebagai presetku</button>
+    </div>
+    <div class="hasil" id="hasilAmbil"></div>
+  </section>
+
+  <section class="kartu">
+    <h2><span class="nomor">2</span> Pilih model</h2>
+    <p class="sub">Centang model yang mau dipakai, tandai satu model default dan (opsional) model kecil untuk tugas ringan.</p>
+    <input type="search" id="cariModel" placeholder="Cari model…" />
+    <div class="aksi" style="margin:12px 0">
+      <button class="tombol sekunder" id="pilihSemua">Pilih semua</button>
+      <button class="tombol sekunder" id="kosongkan">Kosongkan</button>
+    </div>
+    <div id="daftarModel"><p class="sub">Belum ada model. Tekan “Ambil Model Otomatis”, atau tambah manual:</p></div>
+    <div class="baris">
+      <div><label>Tambah model manual (ID persis)</label><input type="text" id="modelManual" placeholder="mis. xiaomi/mimo-v2.6-flash" /></div>
+      <div style="display:flex;align-items:flex-end"><button class="tombol sekunder" id="tombolManual">Tambah model</button></div>
+    </div>
+  </section>
+
+  <section class="kartu">
+    <h2><span class="nomor">3</span> Terapkan langsung</h2>
+    <p class="sub">Satu tombol: konfigurasi OpenCode ditulis/digabungkan (provider lain utuh, berkas lama dicadangkan), API key lama dengan nama env yang sama diganti bersih, lalu diuji chat sekali.</p>
+    <button class="tombol besar" id="tombolTerapkan">
+      <svg class="ikon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Terapkan ke OpenCode
+    </button>
+    <div class="hasil" id="hasilTerapkan"></div>
+    <div class="aksi sembunyi" id="aksiDiagnosis">
+      <button class="tombol" id="tombolDiagnosis">Terapkan mode kompatibilitas model guest</button>
+    </div>
+  </section>
+
+  <section class="kartu">
+    <h2><span class="nomor">↺</span> Riwayat penerapan terakhir</h2>
+    <p class="sub">Catatan terapkan/cabut terakhir beserta berkas cadangannya, tersimpan di komputermu.</p>
+    <div id="daftarRiwayat"><p class="sub">Belum ada riwayat. Terapkan provider pertamamu di langkah 1–3, catatannya muncul di sini.</p></div>
+  </section>
+
+  <section class="kartu">
+    <h2><span class="nomor">i</span> Tentang aplikasi</h2>
+    <p class="sub"><b>Pengatur OpenCode v2.1.0</b> — aplikasi native Linux Mint &amp; Windows all-in-one untuk mengatur provider, model, dan API key OpenCode.</p>
+    <div class="status-grid">
+      <div class="status"><b>Versi aplikasi</b><span>v2.1.0</span></div>
+      <div class="status"><b>Fitur</b><span>Deteksi otomatis · preset + provider kustom · ganti key lama bersih · mode kompatibilitas guest · deteksi OpenCode-Unlimited · Node.js otomatis + fallback native</span></div>
+      <div class="status"><b>Status deteksi</b><span id="tentangStatus">Memindai…</span></div>
+    </div>
+    <details class="panduan">
+      <summary>Panduan singkat &amp; pemecahan masalah</summary>
+      <ol>
+        <li>Pilih provider, tempel API key dari dasbor provider, tekan Ambil Model Otomatis.</li>
+        <li>Centang model, tandai model default dan model kecil, tekan Terapkan ke OpenCode.</li>
+        <li>Buka terminal baru, jalankan <b>opencode</b>, ketik <b>/models</b> untuk memilih model.</li>
+        <li>Error 401 = key ditolak; 404 = base URL salah (umumnya berakhiran /v1); kuota habis = batas akun provider, ganti akun/key lalu Terapkan ulang.</li>
+        <li>Key lama dari /connect dan snapshot OpenCode-Unlimited dibersihkan otomatis saat Terapkan/Cabut.</li>
+        <li>Tombol Nonaktifkan Unlimited mencari Node.js sendiri di nvm/volta/fnm/mise/asdf/sistem; bila Node tidak ada, fallback native aplikasi yang bekerja — tidak perlu memasang Node manual. Status Node terlihat di dashboard.</li>
+      </ol>
+    </details>
+  </section>
+
+  <p class="kaki">Pengatur OpenCode 2.1.0 · API key hanya disimpan di komputermu (Linux: ~/.bashrc · Windows: registry HKCU\Environment), tidak dikirim ke mana pun selain provider pilihanmu.</p>
+</div>
+
+<script>
+"use strict";
+var PRESETS = [
+  {id:"inferway",nama:"Inferway",tag:"api.inferway.ai",base:"https://api.inferway.ai/v1",env:"INFERWAY_API_KEY",kompatibel:true,petunjuk:"Ambil key di dasbor Inferway, menu API Keys, lalu buat key baru dan salin."},
+  {id:"openai",nama:"OpenAI",tag:"api.openai.com",base:"https://api.openai.com/v1",env:"OPENAI_API_KEY",petunjuk:"Ambil key di dasbor platform OpenAI, menu API keys."},
+  {id:"openrouter",nama:"OpenRouter",tag:"openrouter.ai",base:"https://openrouter.ai/api/v1",env:"OPENROUTER_API_KEY",petunjuk:"Ambil key di akun OpenRouter, menu Keys."},
+  {id:"deepseek",nama:"DeepSeek",tag:"api.deepseek.com",base:"https://api.deepseek.com/v1",env:"DEEPSEEK_API_KEY",petunjuk:"Ambil key di platform DeepSeek, menu API keys."},
+  {id:"groq",nama:"Groq",tag:"api.groq.com",base:"https://api.groq.com/openai/v1",env:"GROQ_API_KEY",petunjuk:"Ambil key di konsol Groq, menu API Keys."},
+  {id:"together",nama:"Together",tag:"api.together.xyz",base:"https://api.together.xyz/v1",env:"TOGETHER_API_KEY",petunjuk:"Ambil key di pengaturan akun Together, bagian API Keys."},
+  {id:"mistral",nama:"Mistral",tag:"api.mistral.ai",base:"https://api.mistral.ai/v1",env:"MISTRAL_API_KEY",petunjuk:"Ambil key di konsol Mistral, menu API Keys."},
+  {id:"xai",nama:"xAI",tag:"api.x.ai",base:"https://api.x.ai/v1",env:"XAI_API_KEY",petunjuk:"Ambil key di konsol xAI, menu API Keys."},
+  {id:"ollama",nama:"Ollama",tag:"Lokal · 11434",base:"http://localhost:11434/v1",env:"OLLAMA_API_KEY",petunjuk:"Jalan di komputermu, biasanya tanpa key. Pastikan Ollama menyala."},
+  {id:"lmstudio",nama:"LM Studio",tag:"Lokal · 1234",base:"http://localhost:1234/v1",env:"LMSTUDIO_API_KEY",petunjuk:"Nyalakan server lokal LM Studio dulu. Biasanya tanpa key."},
+  {id:"cliproxyapi",nama:"CLIProxyAPI",tag:"Lokal · 8317",base:"http://localhost:8317/v1",env:"CLIPROXY_API_KEY",petunjuk:"Pakai key dari berkas konfigurasi CLIProxyAPI kamu."},
+  {id:"kustom",nama:"Kustom",tag:"Endpoint bebas",base:"",env:"CUSTOM_API_KEY",petunjuk:"Provider OpenAI-compatible apa pun: isi endpoint dan key dari dasbornya, lalu simpan sebagai presetku."}
+];
+var invoke = (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) || null;
+var deteksi = null, presetKustom = [], aktifId = "inferway", models = [];
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function tampilHasil(el, ok, teks){ el.className = "hasil " + (ok ? "ok" : "err"); el.textContent = teks; }
+
+function semuaPreset(){
+  var hasil = PRESETS.slice();
+  presetKustom.forEach(function(p){
+    var ada = hasil.some(function(x){ return x.id === p.id; });
+    var item = {id:p.id, nama:p.nama, tag:"Presetku", base:p.base, env:p.env, petunjuk:p.petunjuk||"", kustom:true, kompatibel:!!p.mode_kompatibel};
+    if (ada) { hasil = hasil.map(function(x){ return x.id===p.id ? item : x; }); }
+    else hasil.splice(hasil.length-1, 0, item);
+  });
+  return hasil;
+}
+var IKON_PROVIDER = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.3 3.8 5 3.8 8S14.5 17.7 12 20c-2.5-2.3-3.8-5-3.8-8S9.5 6.3 12 4z"/></svg>';
+function renderPreset(){
+  var cari = ($("cariProvider") ? $("cariProvider").value : "").trim().toLowerCase();
+  var daftar = semuaPreset().filter(function(p){ return !cari || (p.nama+" "+p.id+" "+p.tag).toLowerCase().indexOf(cari)>=0; });
+  $("presetGrid").innerHTML = daftar.map(function(p){
+    var terpasang = deteksi && (deteksi.providers||[]).some(function(x){return x.id===p.id;});
+    return '<button class="preset'+(p.id===aktifId?" aktif":"")+'" data-preset="'+esc(p.id)+'">'
+      + (p.kustom ? '<span class="badge">presetku</span>' : '')
+      + '<span class="ikon-provider">'+IKON_PROVIDER+'</span>'
+      + '<b>'+esc(p.nama)+'</b><small>'+esc(p.tag)+'</small>'
+      + (terpasang ? '<span class="sehat ok">terpasang</span>' : '')
+      + '</button>';
+  }).join("") || '<p class="sub">Tidak ada provider cocok. Coba kata lain, atau buat provider kustom sendiri.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function(b){
+    b.onclick = function(){ pilihPreset(b.getAttribute("data-preset")); };
+  });
+  var aktif = semuaPreset().filter(function(p){return p.id===aktifId;})[0];
+  $("tombolHapusPreset").classList.toggle("sembunyi", !(aktif && aktif.kustom));
+}
+function pilihPreset(id){
+  aktifId = id;
+  var p = semuaPreset().filter(function(x){return x.id===id;})[0];
+  if (!p) return;
+  $("fNama").value = p.nama; $("fId").value = p.id; $("fBase").value = p.base;
+  $("fEnv").value = p.env; $("fPetunjuk").value = p.petunjuk || "";
+  $("petunjuk").textContent = p.petunjuk || "";
+  $("fKompatibel").checked = !!p.kompatibel;
+  perbaruiCatatanKompatibel();
+  renderPreset(); cekKeyLama();
+}
+function cekKeyLama(){
+  var el = $("peringatanKeyLama"); el.classList.add("sembunyi");
+  if (!deteksi) return;
+  var env = $("fEnv").value.trim(), id = $("fId").value.trim();
+  var envLama = (deteksi.envs||[]).filter(function(e){return e.nama===env;});
+  var provLama = (deteksi.providers||[]).filter(function(p){return p.id===id;});
+  var teks = [];
+  if (provLama.length) teks.push("Provider “"+id+"” sudah terpasang di OpenCode ("+provLama[0].models.length+" model). Menerapkan akan memperbaruinya.");
+  var tersimpan = (deteksi.kredensial_tersimpan||[]).filter(function(k){return k.provider===id;});
+  if (tersimpan.length) teks.push("Key tersimpan lama dari /connect terdeteksi untuk provider ini ("+tersimpan.map(function(k){return (k.label?k.label+" ":"")+k.tersamar;}).join(", ")+"). Key tersimpan bisa menang atas env, jadi saat menerapkan key itu akan diganti/dibersihkan supaya key baru yang berlaku.");
+  if (envLama.length) teks.push("Key lama terdeteksi: "+env+" = "+envLama.map(function(e){return e.tersamar+" ("+e.berkas+")";}).join(", ")+". Key baru yang kamu tempel akan menggantinya bersih, tidak dobel.");
+  if (teks.length){ el.textContent = teks.join(" "); el.classList.remove("sembunyi"); }
+}
+function inferwayTerpilih(){
+  return $("fId").value.trim().toLowerCase()==="inferway" || $("fBase").value.trim().toLowerCase().indexOf("inferway.ai")>=0;
+}
+function perbaruiCatatanKompatibel(){
+  var el = $("catatanKompatibel");
+  if (inferwayTerpilih()){
+    $("fKompatibel").checked = true;
+    el.textContent = "Inferway terdeteksi: mode kompatibilitas model guest otomatis menyala dan variant reasoning lama di konfigurasi/agent akan dibersihkan saat menerapkan (berkas lama dicadangkan).";
+    el.classList.remove("sembunyi");
+  } else {
+    el.classList.add("sembunyi");
+  }
+}
+function renderStatus(){
+  if (!deteksi){ $("statusSub").textContent = "Mode pratinjau: deteksi hanya jalan di aplikasi native."; return; }
+  var formatTeks = deteksi.format==="v1" ? "OpenCode 1 (provider/npm)" : deteksi.format==="v2" ? "OpenCode 2 (providers/package)" : "Belum ada, akan dibuat format OpenCode 2";
+  $("statusSub").textContent = "Hasil pindai otomatis:";
+  $("statusGrid").innerHTML =
+    '<div class="status"><b>Konfigurasi</b><span>'+esc(deteksi.config_path)+(deteksi.config_ada?"":" (belum ada)")+'</span></div>'
+    + '<div class="status"><b>Format terdeteksi</b><span>'+esc(formatTeks)+'</span></div>'
+    + '<div class="status"><b>OpenCode</b><span>'+(deteksi.opencode_ada ? "Terpasang"+(deteksi.opencode_versi?" · versi "+esc(deteksi.opencode_versi):"") : "Belum terdeteksi di PATH")+'</span></div>'
+    + '<div class="status"><b>Model default</b><span>'+esc(deteksi.model_default||"—")+'</span></div>'
+    + (deteksi.project_config ? '<div class="status"><b>Config proyek</b><span>'+esc(deteksi.project_config)+'</span></div>' : '')
+    + '<div class="status"><b>API key di shell</b><span>'+((deteksi.envs||[]).length ? deteksi.envs.map(function(e){return '<span class="chip">'+esc(e.nama)+" "+esc(e.tersamar)+'</span>';}).join("") : "Tidak ada yang terdeteksi")+'</span></div>'
+    + '<div class="status"><b>Key tersimpan (/connect)</b><span>'+((deteksi.kredensial_tersimpan||[]).length ? deteksi.kredensial_tersimpan.map(function(k){return '<span class="chip">'+esc(k.provider)+(k.label?" · "+esc(k.label):"")+" "+esc(k.tersamar)+(k.aktif?" · aktif":"")+'</span>';}).join("") : "Tidak ada yang terdeteksi")+'</span></div>'
+    + '<div class="status"><b>OpenCode-Unlimited</b><span>'+(deteksi.unlimited && deteksi.unlimited.terdeteksi ? "Terdeteksi"+(deteksi.unlimited.snapshot?" · snapshot auth ada":"")+(deteksi.unlimited.proxy?" · proxy "+esc(deteksi.unlimited.proxy):"")+(deteksi.unlimited.watcher?" · watcher jalan":"") : "Tidak terdeteksi")+'</span></div>'
+    + '<div class="status"><b>Node.js</b><span>'+(deteksi.node_ada ? "Ketemu · "+esc(deteksi.node_path) : "Tidak ketemu · fallback native siap")+'</span></div>';
+  var un = deteksi.unlimited || {};
+  var pu = $("peringatanUnlimited");
+  if (un.terdeteksi && un.peringatan){ pu.textContent = un.peringatan; pu.classList.remove("sembunyi"); }
+  else pu.classList.add("sembunyi");
+  $("aksiUnlimited").classList.toggle("sembunyi", !un.terdeteksi);
+  $("tentangStatus").textContent = (deteksi.opencode_ada ? "OpenCode terpasang"+(deteksi.opencode_versi?" "+deteksi.opencode_versi:"") : "OpenCode belum terdeteksi") + " · " + (deteksi.providers||[]).length + " provider terpasang" + (deteksi.unlimited && deteksi.unlimited.terdeteksi ? " · OpenCode-Unlimited terdeteksi" : "");
+  var riw = deteksi.riwayat || [];
+  $("daftarRiwayat").innerHTML = riw.length ? riw.map(function(r){
+    var tgl = r.waktu ? new Date(r.waktu*1000).toLocaleString("id-ID") : "";
+    return '<div class="riwayat-item"><b>'+esc(r.aksi)+'</b> · '+esc(r.provider)+' <small>'+esc(tgl)+' · '+esc(r.pesan)+(r.cadangan?" · Cadangan: "+esc(r.cadangan):"")+'</small></div>';
+  }).join("") : '<p class="sub">Belum ada riwayat. Terapkan provider pertamamu di langkah 1–3, catatannya muncul di sini.</p>';
+  var daftar = $("daftarTerpasang");
+  if (!(deteksi.providers||[]).length){ daftar.innerHTML = '<p class="sub">Belum ada provider terpasang. Pilih provider di bawah untuk memasang yang pertama.</p>'; return; }
+  daftar.innerHTML = '<p class="sub" style="margin-bottom:10px"><b>Provider terpasang</b> — ganti key/modelnya, atau cabut bersih:</p>'
+    + deteksi.providers.map(function(p){
+      return '<div class="terpasang"><div style="flex:1;min-width:220px"><b>'+esc(p.nama)+'</b> <span class="chip">'+esc(p.id)+'</span><small>'+esc(p.base_url||"—")+" · "+p.models.length+" model"+(p.env.length?" · env "+esc(p.env.join(", ")):"")+(p.kontrol_terdeteksi?" · kontrol reasoning terdeteksi (dibersihkan mode kompatibilitas)":"")+'</small></div>'
+        + '<span class="sehat '+(p.models.length?"ok":"warn")+'">'+p.models.length+' model</span>'
+        + '<span class="sehat '+(((deteksi.envs||[]).some(function(e){return p.env.indexOf(e.nama)>=0;}) || (deteksi.kredensial_tersimpan||[]).some(function(k){return k.provider===p.id;}))?"ok":"warn")+'">'+(((deteksi.envs||[]).some(function(e){return p.env.indexOf(e.nama)>=0;}) || (deteksi.kredensial_tersimpan||[]).some(function(k){return k.provider===p.id;}))?"key ada":"key belum ada")+'</span>'
+        + (deteksi.model_default && deteksi.model_default.indexOf(p.id+"/")===0 ? '<span class="sehat netral">default</span>' : '')
+        + '<button class="tombol sekunder" data-ganti="'+esc(p.id)+'">Ganti key / model</button>'
+        + '<button class="tombol bahaya" data-cabut="'+esc(p.id)+'" data-env="'+esc(p.env[0]||"")+'">Cabut</button></div>';
+    }).join("");
+  Array.prototype.forEach.call(daftar.querySelectorAll("[data-ganti]"), function(b){
+    b.onclick = function(){
+      var p = deteksi.providers.filter(function(x){return x.id===b.getAttribute("data-ganti");})[0];
+      aktifId = p.id;
+      $("fNama").value = p.nama; $("fId").value = p.id; $("fBase").value = p.base_url;
+      $("fEnv").value = p.env[0] || (p.id.toUpperCase().replace(/-/g,"_")+"_API_KEY");
+      $("fPetunjuk").value = ""; $("petunjuk").textContent = "Provider terpasang dimuat. Tempel key baru untuk mengganti key lama, ambil model, lalu Terapkan.";
+      models = p.models.map(function(id){ return {id:id, nama:id, dipilih:true}; });
+      $("fKompatibel").checked = inferwayTerpilih() || !!p.kontrol_terdeteksi;
+      perbaruiCatatanKompatibel();
+      renderPreset(); renderModel(); cekKeyLama();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+  });
+  Array.prototype.forEach.call(daftar.querySelectorAll("[data-cabut]"), function(b){
+    b.onclick = function(){
+      if (!confirm("Cabut provider "+b.getAttribute("data-cabut")+" beserta API key-nya dari shell?")) return;
+      invoke("cabut", {providerId:b.getAttribute("data-cabut"), envName:b.getAttribute("data-env")})
+        .then(function(h){ tampilHasil($("hasilTerapkan"), h.ok && h.key_tersimpan_ok !== false && h.unlimited_ok !== false, h.pesan + (h.key_tersimpan ? "\n" + h.key_tersimpan : "")
+      + (h.unlimited ? "\n" + h.unlimited : "") + (h.unlimited ? "\n" + h.unlimited : "")); muatDeteksi(); })
+        .catch(function(e){ tampilHasil($("hasilTerapkan"), false, String(e)); });
+    };
+  });
+}
+$("tombolNonaktifkanUnlimited").onclick = function(){
+  if (!invoke) return;
+  if (!confirm("Nonaktifkan OpenCode-Unlimited sementara? Aplikasi mencari Node.js otomatis (nvm/volta/fnm/mise/asdf/sistem) untuk cara resmi opencode-unlimited off; bila Node tidak ada, aplikasi menonaktifkannya sendiri secara native — kamu tidak perlu memasang Node manual. Watcher berhenti, plugin dilepas, proxy langsung. Data, sesi, dan identity tidak dihapus.")) return;
+  var b = $("tombolNonaktifkanUnlimited"); b.disabled = true; b.textContent = "Menonaktifkan…";
+  invoke("nonaktifkan_unlimited").then(function(h){
+    tampilHasil($("hasilUnlimited"), h.ok, h.pesan + (h.unlimited ? "\n" + h.unlimited : ""));
+    muatDeteksi();
+  }).catch(function(e){ tampilHasil($("hasilUnlimited"), false, String(e)); })
+  .then(function(){ b.disabled=false; b.textContent="Nonaktifkan Unlimited sementara"; });
+};
+function renderModel(){
+  var cari = $("cariModel").value.trim().toLowerCase();
+  var tampil = models.filter(function(m){ return !cari || m.id.toLowerCase().indexOf(cari)>=0; });
+  if (!models.length){ $("daftarModel").innerHTML = '<p class="sub">Belum ada model. Tekan “Ambil Model Otomatis”, atau tambah manual di bawah.</p>'; return; }
+  $("daftarModel").innerHTML = tampil.map(function(m){
+    var i = models.indexOf(m);
+    return '<div class="model"><input type="checkbox" data-pilih="'+i+'" '+(m.dipilih?"checked":"")+' />'
+      + '<div><div class="id">'+esc(m.id)+'</div>'+(m.nama && m.nama!==m.id ? '<small>'+esc(m.nama)+'</small>' : '')+(m.context ? '<small> · konteks '+Number(m.context).toLocaleString("id-ID")+'</small>' : '')+'</div>'
+      + '<span class="spasi"></span>'
+      + '<label><input type="radio" name="modelDefault" data-default="'+i+'" '+(m.default?"checked":"")+' /> default</label>'
+      + '<label><input type="radio" name="modelKecil" data-kecil="'+i+'" '+(m.kecil?"checked":"")+' /> kecil</label></div>';
+  }).join("") || '<p class="sub">Tidak ada model cocok dengan pencarian.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pilih]"), function(c){ c.onchange=function(){ models[+c.getAttribute("data-pilih")].dipilih=c.checked; }; });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-default]"), function(c){ c.onchange=function(){ models.forEach(function(m){m.default=false;}); var m=models[+c.getAttribute("data-default")]; m.default=true; m.dipilih=true; renderModel(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-kecil]"), function(c){ c.onchange=function(){ models.forEach(function(m){m.kecil=false;}); var m=models[+c.getAttribute("data-kecil")]; m.kecil=true; m.dipilih=true; renderModel(); }; });
+}
+function muatDeteksi(){
+  if (!invoke){ renderStatus(); return; }
+  Promise.all([invoke("deteksi"), invoke("preset_kustom")]).then(function(r){
+    deteksi = r[0]; presetKustom = r[1] || [];
+    renderStatus(); renderPreset(); cekKeyLama();
+  }).catch(function(e){ $("statusSub").textContent = "Deteksi gagal: " + e; });
+}
+
+$("tombolTema").onclick = function(){
+  var gelap = document.documentElement.getAttribute("data-theme")==="dark";
+  document.documentElement.setAttribute("data-theme", gelap ? "light" : "dark");
+  try{ localStorage.setItem("tema", gelap ? "light" : "dark"); }catch(e){}
+};
+try{ var t=localStorage.getItem("tema"); if(t) document.documentElement.setAttribute("data-theme",t); else if(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme","dark"); }catch(e){}
+
+$("tombolTambah").onclick = function(){
+  aktifId = "kustom-baru";
+  $("fNama").value=""; $("fId").value=""; $("fBase").value=""; $("fEnv").value=""; $("fPetunjuk").value="";
+  $("fKompatibel").checked = false; perbaruiCatatanKompatibel();
+  $("petunjuk").textContent = "Isi bebas: nama tampilan, ID provider (huruf kecil, tanpa spasi), base URL endpoint OpenAI-compatible (biasanya berakhiran /v1), nama env API key, lalu tempel key-nya. Tekan “Simpan sebagai presetku” supaya muncul lagi nanti.";
+  renderPreset(); cekKeyLama(); $("fNama").focus();
+};
+$("fNama").addEventListener("input", function(){
+  if (aktifId==="kustom-baru" || aktifId==="kustom"){
+    var id = $("fNama").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    $("fId").value = id;
+    $("fEnv").value = id ? id.toUpperCase().replace(/-/g,"_")+"_API_KEY" : "";
+  }
+});
+["fEnv","fId"].forEach(function(id){ $(id).addEventListener("input", function(){ cekKeyLama(); perbaruiCatatanKompatibel(); }); });
+$("fBase").addEventListener("input", perbaruiCatatanKompatibel);
+$("tombolSimpanPreset").onclick = function(){
+  if (!invoke) return;
+  invoke("simpan_preset", {preset:{id:$("fId").value, nama:$("fNama").value, base:$("fBase").value, env:$("fEnv").value, petunjuk:$("fPetunjuk").value, mode_kompatibel:$("fKompatibel").checked}})
+    .then(function(daftar){ presetKustom = daftar; aktifId = $("fId").value.trim().toLowerCase(); renderPreset();
+      tampilHasil($("hasilAmbil"), true, "Preset “"+$("fNama").value+"” tersimpan. Besok-besok tinggal klik presetnya."); })
+    .catch(function(e){ tampilHasil($("hasilAmbil"), false, String(e)); });
+};
+$("tombolHapusPreset").onclick = function(){
+  if (!invoke || !confirm("Hapus preset kustom “"+aktifId+"”? Provider yang sudah terpasang di OpenCode tidak ikut terhapus.")) return;
+  invoke("hapus_preset", {id:aktifId}).then(function(daftar){
+    presetKustom = daftar;
+    tampilHasil($("hasilAmbil"), true, "Preset kustom sudah dihapus.");
+    pilihPreset("inferway");
+  }).catch(function(e){ tampilHasil($("hasilAmbil"), false, String(e)); });
+};
+$("tombolAmbil").onclick = function(){
+  var b = $("tombolAmbil"); b.disabled = true; b.textContent = "Mengambil model…";
+  invoke("ambil_model_cmd", {baseUrl:$("fBase").value, apiKey:$("fKey").value})
+    .then(function(daftar){
+      models = daftar.map(function(m,i){ return {id:m.id, nama:m.nama, context:m.context, output:m.output, dipilih:true, default:i===0}; });
+      renderModel();
+      tampilHasil($("hasilAmbil"), true, daftar.length + " model ditemukan dari endpoint. Centang yang mau dipakai, lalu Terapkan.");
+    })
+    .catch(function(e){ tampilHasil($("hasilAmbil"), false, String(e) + " Kamu tetap bisa tambah model manual di langkah 2."); })
+    .then(function(){ b.disabled=false; b.innerHTML="Ambil Model Otomatis"; });
+};
+$("tombolManual").onclick = function(){
+  var id = $("modelManual").value.trim(); if(!id) return;
+  if (!models.some(function(m){return m.id===id;})) models.push({id:id, nama:id, dipilih:true, default:models.length===0});
+  $("modelManual").value=""; renderModel();
+};
+$("cariModel").addEventListener("input", renderModel);
+$("cariProvider").addEventListener("input", renderPreset);
+$("pilihSemua").onclick = function(){ models.forEach(function(m){m.dipilih=true;}); renderModel(); };
+$("kosongkan").onclick = function(){ models.forEach(function(m){m.dipilih=false;}); renderModel(); };
+$("tombolTerapkan").onclick = function(){
+  var dipilih = models.filter(function(m){return m.dipilih;});
+  if (!dipilih.length){ tampilHasil($("hasilTerapkan"), false, "Pilih minimal satu model dulu di langkah 2."); return; }
+  var def = models.filter(function(m){return m.default;})[0] || dipilih[0];
+  var kecil = models.filter(function(m){return m.kecil;})[0];
+  var b = $("tombolTerapkan"); b.disabled = true; b.textContent = "Menerapkan…";
+  invoke("terapkan", {req:{
+    provider_id:$("fId").value, nama:$("fNama").value, base_url:$("fBase").value,
+    env_name:$("fEnv").value, api_key:$("fKey").value,
+    models:dipilih.map(function(m){ return {id:m.id, nama:m.nama||m.id, context:m.context||null, output:m.output||null}; }),
+    model_default:def.id, model_kecil:kecil?kecil.id:"", uji_chat:true, mode_kompatibel:$("fKompatibel").checked
+  }}).then(function(h){
+    tampilHasil($("hasilTerapkan"), h.ok && h.key_tersimpan_ok !== false && h.unlimited_ok !== false,
+      h.pesan + (h.key_diganti ? "\nAPI key lama sudah diganti bersih (tidak dobel)." : "")
+      + (h.mode_kompatibel ? "\nMode kompatibilitas model guest aktif: variant reasoning dimatikan untuk provider ini." : "")
+      + (h.kontrol_dibersihkan ? "\n"+h.kontrol_dibersihkan+" kontrol reasoning/variant lama dibersihkan dari konfigurasi/agent." : "")
+      + (h.key_tersimpan ? "\n" + h.key_tersimpan : "")
+      + (h.uji ? "\n" + h.uji : "")
+      + "\nKonfigurasi: " + h.config_path + (h.cadangan ? "\nCadangan berkas lama: " + h.cadangan : ""));
+    var perluDiagnosis = h.diagnosis_kontrol && !h.mode_kompatibel;
+    $("aksiDiagnosis").classList.toggle("sembunyi", !perluDiagnosis);
+    if (!perluDiagnosis) $("fKey").value = "";
+    muatDeteksi();
+  }).catch(function(e){ tampilHasil($("hasilTerapkan"), false, String(e)); })
+  .then(function(){ b.disabled=false; b.textContent="Terapkan ke OpenCode"; });
+};
+
+$("tombolDiagnosis").onclick = function(){
+  $("fKompatibel").checked = true;
+  perbaruiCatatanKompatibel();
+  $("aksiDiagnosis").classList.add("sembunyi");
+  if (!$("fKey").value.trim()){
+    tampilHasil($("hasilTerapkan"), false, "Mode kompatibilitas sudah dinyalakan. Tempel lagi API key-nya, lalu tekan Terapkan ke OpenCode.");
+    $("fKey").focus();
+    return;
+  }
+  $("tombolTerapkan").click();
+};
+pilihPreset("inferway");
+muatDeteksi();
+</script>
+</body>
+</html>
