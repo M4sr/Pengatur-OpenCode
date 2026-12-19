@@ -1,0 +1,119 @@
+PENGATUR OPENCODE 2.1.0 — ALL-IN-ONE (LINUX MINT & WINDOWS)
+==================================
+
+Pasang Linux Mint: klik dua kali Pengatur-OpenCode-2.1.0-amd64.deb
+-> Install Package, lalu cari "Pengatur OpenCode" di menu aplikasi.
+Pasang Windows: jalankan Pengatur-OpenCode-2.1.0-x64-setup.exe
+(installer NSIS per-pengguna, tanpa hak admin; WebView2 diunduh
+otomatis bila belum ada). Installer belum ditandatangani digital,
+jadi SmartScreen mungkin menampilkan peringatan: klik
+"More info" -> "Run anyway".
+
+Cara pakai (satset, tanpa berkas tambahan):
+1. Aplikasi membuka dengan deteksi otomatis: lokasi konfigurasi OpenCode,
+   formatnya (OpenCode 1 atau 2), provider yang sudah terpasang, dan
+   API key lama di shell (ditampilkan tersamar).
+2. Pilih provider: preset bawaan (Inferway, OpenAI, OpenRouter, DeepSeek,
+   Groq, Together, Mistral, xAI, Ollama, LM Studio, CLIProxyAPI) atau
+   tekan "Tambah Provider" untuk membuat provider kustom sendiri
+   (nama, ID, base URL, nama env key, petunjuk). Tekan
+   "Simpan sebagai presetku" supaya muncul lagi lain kali; preset kustom
+   bisa diedit dan dihapus.
+3. Tempel API key, tekan "Ambil Model Otomatis", centang model,
+   tandai model default dan model kecil.
+4. Tekan "Terapkan ke OpenCode". Selesai: konfigurasi ditulis langsung
+   (provider lain utuh, berkas lama dicadangkan otomatis), API key lama
+   dengan nama env yang sama diganti bersih tidak dobel, lalu diuji
+   chat sekali.
+5. Buka terminal baru (Windows: PowerShell/CMD baru supaya env
+   registry terbaca), jalankan: opencode  lalu ketik /models.
+
+Ganti key provider yang sudah terpasang:
+Di panel deteksi, tekan "Ganti key / model" pada provider itu, tempel
+key baru, ambil model, Terapkan. Key lama terganti bersih.
+Tombol "Cabut" menghapus provider beserta API key-nya dari shell.
+
+Catatan:
+- API key hanya disimpan di komputermu: Linux di ~/.bashrc, Windows
+  di registry HKCU\Environment (dan layanan latar OpenCode 2 bila
+  ada); tidak dikirim ke mana pun selain provider pilihanmu saat
+  ambil model/uji chat.
+- Windows: konfigurasi OpenCode dibaca dari
+  %USERPROFILE%\.config\opencode (cadangan %APPDATA%\opencode bila
+  itu yang ada), auth.json dari %USERPROFILE%\.local\share\opencode
+  (cadangan %LOCALAPPDATA%\opencode). Node.js dicari di Program
+  Files, nvm-windows, volta, fnm, mise, scoop, dan Chocolatey.
+- Provider lokal (Ollama/LM Studio) biasanya tanpa key: kosongkan saja.
+- Base URL umumnya berakhiran /v1, jangan ditambah /chat/completions.
+- Error 401 = key ditolak; 404 = base URL salah; model kosong =
+  tambah model manual dengan ID persis dari dasbor provider.
+
+Perbaikan sebelumnya — error "requested control is not supported for this guest model":
+OpenCode 2 otomatis memberi variant reasoning (low/medium/high) ke model
+kustom; memilihnya mengirim kontrol reasoning_effort yang ditolak model
+guest/gratis Inferway. Sekarang mode kompatibilitas model guest otomatis
+menyala untuk Inferway (saklarnya juga ada untuk provider kustom):
+variant reasoning dimatikan (capabilities.reasoning.supported=false),
+variant/reasoningEffort lama di konfigurasi dan agent dibersihkan saat
+menerapkan ulang (berkas lama dicadangkan), dan uji chat meniru kontrol
+OpenCode supaya penolakan itu tertangkap dengan diagnosis yang jelas.
+Sesudah menerapkan, tutup dan buka lagi OpenCode, pilih model tanpa
+akhiran #variant.
+
+Perbaikan sebelumnya — key lama tersimpan dari /connect:
+Key tersimpan dari /connect menang atas environment variable, jadi ganti
+akun/key bisa tetap kalah key lama. Sekarang aplikasi mendeteksi
+kredensial tersimpan (ditampilkan tersamar), dan saat Terapkan/Cabut
+membersihkannya: OpenCode 1 entri auth.json provider itu diganti key
+baru/dihapus (cadangan, izin 0600, provider lain utuh); OpenCode 2 akun
+tersimpan lama di-logout lewat opencode auth logout. Kegagalan
+membersihkan dilaporkan jelas, bukan sukses diam-diam.
+
+Perbaikan sebelumnya — OpenCode-Unlimited + UI baru:
+Aplikasi mendeteksi OpenCode-Unlimited (shield plugin, identity,
+snapshot auth.json, watcher/bridge, proxy). Snapshot auth lama bisa
+mengembalikan API key lama sesudah diganti, jadi saat Terapkan/Cabut
+snapshot untuk provider itu diperbarui ke key baru/dibersihkan
+(dicadangkan dulu, provider lain utuh). Tombol "Nonaktifkan Unlimited
+sementara" menjalankan cara resmi opencode-unlimited off (watcher
+berhenti, plugin dilepas, proxy langsung; data tidak dihapus).
+UI dirombak: badge versi di header, dashboard status +
+kesehatan provider, langkah terpandu 1-2-3, kartu provider berikon
+dengan pencarian, riwayat penerapan + cadangan, panel Tentang dan
+panduan singkat di dalam aplikasi.
+
+Perbaikan 2.0.3 — tombol "Nonaktifkan Unlimited sementara" gagal
+dengan error "/usr/bin/env: 'node': No such file or directory":
+Binary opencode-unlimited adalah skrip Node, sedangkan aplikasi
+yang dibuka dari menu Mint mewarisi PATH minimal sehingga Node dari
+nvm/volta/fnm/mise tidak terlihat. Kamu TIDAK perlu memasang Node
+manual. Sekarang aplikasi mencari Node.js sendiri di semua lokasi
+umum: PATH, ~/.nvm/versions/node (versi tertinggi), ~/.volta,
+fnm (~/.local/share/fnm dan ~/.fnm), mise, asdf, ~/.local/bin,
+~/bin, /usr/local/bin, /usr/bin, /opt/node*, dan /snap/bin. Folder
+Node yang ditemukan disuntikkan ke PATH perintah resmi
+opencode-unlimited off, jadi tetap jalan walau aplikasi dibuka
+dari menu. Bila Node benar-benar tidak ada di mana pun, atau
+perintah resmi tetap gagal karena node tidak ditemukan, aplikasi
+menonaktifkan Unlimited secara native tanpa Node, meniru perilaku
+resmi off: watcher/bridge dihentikan (hanya proses yang benar
+watcher Unlimited), plugin unlimited-shield dilepas dari config
+(dicadangkan dulu, plugin lain utuh), autostart dimatikan dengan
+diganti nama jadi .disabled (tidak dihapus; unit systemd user
+hanya dilaporkan), dan proxy di service env OpenCode dikosongkan
+supaya koneksi langsung lagi. Data, sesi, dan identity Unlimited
+tidak dihapus. Status Node (ketemu di mana / tidak ketemu,
+fallback native siap) terlihat di dashboard sebelum tombol
+ditekan, dan pesan hasil menyebutkan cara yang dipakai.
+
+Cara pakai sesudah install 2.0.3 (untuk melepas Unlimited lalu
+memakai key akun baru):
+1. Buka aplikasi "Pengatur OpenCode" dari menu.
+2. Tekan "Nonaktifkan Unlimited sementara" di panel deteksi dan
+   tunggu pesan berhasilnya (resmi via Node yang ditemukan, atau
+   fallback native — dua-duanya beres, tidak perlu install Node).
+3. Terapkan ulang Inferway dengan API key akun baru: pilih preset
+   Inferway, tempel key akun baru, Ambil Model Otomatis, centang
+   model, tekan "Terapkan ke OpenCode".
+4. Tutup OpenCode yang sedang terbuka, buka terminal baru, jalankan
+   opencode, lalu ketik /models untuk memilih model.
