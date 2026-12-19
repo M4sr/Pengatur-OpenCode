@@ -1,0 +1,22 @@
+# Hasil build & paket
+src-tauri/target/
+src-tauri/gen/
+dist/
+*.deb
+*.exe
+*.AppImage
+
+# Render/tangkapan lokal (yang dipakai README ada di docs/)
+render-*.png
+
+# Sistem & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Rahasia — jangan pernah masuk repo
+.env
+*.env
+auth.json
