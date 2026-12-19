@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "decorations": true,
+        "height": 820,
+        "label": "main",
+        "minHeight": 640,
+        "minWidth": 900,
+        "resizable": true,
+        "title": "Pengatur OpenCode",
+        "width": 1120
+      }
+    ],
+    "withGlobalTauri": true
+  },
+  "build": {
+    "frontendDist": "../src"
+  },
+  "bundle": {
+    "active": true,
+    "category": "Utility",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0t64 | libgtk-3-0",
+          "librsvg2-2"
+        ]
+      }
+    },
+    "longDescription": "Pengatur OpenCode 2.1.0: aplikasi native Linux Mint & Windows yang mendeteksi konfigurasi OpenCode otomatis dan menerapkan provider, model, serta API key langsung tanpa berkas tambahan. Bahasa Indonesia.",
+    "shortDescription": "Atur provider & API key OpenCode, all-in-one",
+    "targets": [
+      "deb",
+      "nsis"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Indonesian",
+          "English"
+        ],
+        "displayLanguageSelector": false
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    }
+  },
+  "identifier": "com.neoxai.pengatur-opencode",
+  "plugins": {},
+  "productName": "Pengatur OpenCode",
+  "version": "2.1.0"
+}
